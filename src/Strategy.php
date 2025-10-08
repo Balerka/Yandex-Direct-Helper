@@ -130,16 +130,12 @@ class Strategy
         }
 
         $oldCost = $strategy->{'get' . $costs[$type]}();
-        $newCost = (int)($averageCost * $multiplier * 1000000);
 
-        $min = $min * 1000000;
-        $max = $max * 1000000;
+        $newCost = max($min, min($averageCost * $multiplier, $max));
 
-        $newCost = max($min, min($newCost, $max));
+        $strategy->{'set' . $costs[$type]}((int)($newCost * 1000000));
 
-        $strategy->{'set' . $costs[$type]}($newCost);
-
-        return ['old' => $oldCost / 1000000, 'new' => $newCost / 1000000];
+        return ['old' => $oldCost / 1000000, 'new' => $newCost];
     }
 
     public function getAverageCostFromStatistics(int $campaignId, string $startDate, string $averageField = Reports\FieldEnum::AVG_CPC, ?array $goals = null): ?float
